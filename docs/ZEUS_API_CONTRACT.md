@@ -7,10 +7,12 @@ The MirzaBot backend implementation lives in `Midaga11/mirzabot`.
 Set the production origin at build time. Do not hard-code credentials or panel secrets in the Android app.
 
 ```bash
-flutter build apk --release --dart-define=ZEUS_API_BASE_URL=https://YOUR-BOT-DOMAIN
+flutter build apk --release --dart-define=ZEUS_API_BASE_URL=https://y6.sahoria.ir
 ```
 
-The API path is `/api/zeus.php`. HTTPS is required in production.
+The production API base URL is `https://y6.sahoria.ir`.
+
+The full endpoint is `https://y6.sahoria.ir/api/zeus.php`. HTTPS is required in production. The hostname was supplied by the project owner; TLS, DNS, and endpoint reachability still need to be verified on the VPS.
 
 ## Redeem a one-time activation code
 
