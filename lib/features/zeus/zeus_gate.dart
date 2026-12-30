@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
+import 'package:hiddify/utils/utils.dart';
 
 const _zeusApiBaseUrl = String.fromEnvironment(
   'ZEUS_API_BASE_URL',
@@ -74,7 +74,7 @@ class _ZeusGateState extends ConsumerState<ZeusGate> with WidgetsBindingObserver
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (!Platform.isAndroid) {
+    if (!PlatformUtils.isAndroid) {
       _loading = false;
       return;
     }
@@ -230,7 +230,7 @@ class _ZeusGateState extends ConsumerState<ZeusGate> with WidgetsBindingObserver
 
   @override
   Widget build(BuildContext context) {
-    if (!Platform.isAndroid) return widget.child;
+    if (!PlatformUtils.isAndroid) return widget.child;
     if (_loading) {
       return const Scaffold(
         backgroundColor: Color(0xFF090909),
