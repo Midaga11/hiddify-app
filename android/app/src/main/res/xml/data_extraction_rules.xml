@@ -4,6 +4,7 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="grpc/" />
+        <exclude domain="sharedpref" path="zeus_secure_store.xml" />
         <exclude domain="external" path="data/AppSettings.db/" />
         <exclude domain="root" path="app_flutter/data/AppSettings.db/" />
     </cloud-backup>
