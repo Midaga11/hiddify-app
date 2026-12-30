@@ -7,6 +7,9 @@ import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.util.Base64
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -28,6 +31,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.LinkedList
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
 
 class MainActivity : FlutterFragmentActivity(), ServiceConnection.Callback {
@@ -74,6 +82,68 @@ class MainActivity : FlutterFragmentActivity(), ServiceConnection.Callback {
         flutterEngine.plugins.add(LogHandler())
         flutterEngine.plugins.add(HomeWidgetHandler(this))
         flutterEngine.plugins.add(OpenedFilesHandler())
+        // ZEUS keeps its bearer token and installation ID encrypted with an Android Keystore key.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.zeus.app/secure_storage")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "read" -> result.success(readZeusSecret())
+                        "write" -> {
+                            val value = call.argument<String>("value")
+                                ?: throw IllegalArgumentException("Missing secure value")
+                            writeZeusSecret(value)
+                            result.success(null)
+                        }
+                        "clear" -> {
+                            getSharedPreferences("zeus_secure_store", MODE_PRIVATE).edit().clear().apply()
+                            result.success(null)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (error: Exception) {
+                    Log.e(TAG, "ZEUS secure storage operation failed", error)
+                    result.error("ZEUS_SECURE_STORAGE", error.message, null)
+                }
+            }
+    }
+
+    private fun zeusSecretKey(): SecretKey {
+        val alias = "zeus_session_aes_key"
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (keyStore.getKey(alias, null) as? SecretKey)?.let { return it }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                alias,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build(),
+        )
+        return generator.generateKey()
+    }
+
+    private fun writeZeusSecret(value: String) {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, zeusSecretKey())
+        val encrypted = cipher.iv + cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+        getSharedPreferences("zeus_secure_store", MODE_PRIVATE).edit()
+            .putString("session_blob", Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .apply()
+    }
+
+    private fun readZeusSecret(): String? {
+        val encoded = getSharedPreferences("zeus_secure_store", MODE_PRIVATE)
+            .getString("session_blob", null) ?: return null
+        val encrypted = Base64.decode(encoded, Base64.NO_WRAP)
+        if (encrypted.size <= 12) throw IllegalStateException("Stored ZEUS session is corrupted")
+        val iv = encrypted.copyOfRange(0, 12)
+        val payload = encrypted.copyOfRange(12, encrypted.size)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, zeusSecretKey(), GCMParameterSpec(128, iv))
+        return cipher.doFinal(payload).toString(Charsets.UTF_8)
     }
 
     fun reconnect() {
