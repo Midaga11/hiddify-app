@@ -96,10 +96,10 @@ class _ZeusGateState extends ConsumerState<ZeusGate> with WidgetsBindingObserver
   }
 
   Future<String> _deviceId() async {
-    final stored = _ZeusSession.parse(await _vault.read());
+    final raw = await _vault.read();
+    final stored = _ZeusSession.parse(raw);
     if (stored != null) return stored.deviceId;
     // Keep the installation ID even before login, so reinstall/device-reset handling is predictable.
-    final raw = await _vault.read();
     if (raw != null) {
       try {
         final map = jsonDecode(raw) as Map<String, dynamic>;
