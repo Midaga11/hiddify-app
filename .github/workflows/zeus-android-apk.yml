@@ -8,6 +8,7 @@ on:
       - 'lib/features/app/widget/app.dart'
       - 'android/app/src/main/kotlin/com/hiddify/hiddify/MainActivity.kt'
       - '.github/workflows/zeus-android-apk.yml'
+      - '.gitmodules'
   workflow_dispatch:
 
 permissions:
