@@ -21,6 +21,7 @@ import 'package:hiddify/core/theme/theme_preferences.dart';
 import 'package:hiddify/core/utils/low_battery.dart';
 import 'package:hiddify/core/widget/ambient_motion.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
+import 'package:hiddify/features/zeus/zeus_gate.dart';
 import 'package:hiddify/features/app_update/notifier/app_update_notifier.dart';
 import 'package:hiddify/features/app_update/notifier/app_updater.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
@@ -250,7 +251,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
                           ? Brightness.light
                           : Brightness.dark,
                     ),
-                    child: content,
+                    child: ZeusGate(child: content),
                   );
                 },
               ),
