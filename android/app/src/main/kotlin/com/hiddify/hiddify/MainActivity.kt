@@ -26,6 +26,7 @@ import com.hiddify.hiddify.widget.HomeWidget
 import com.hiddify.hiddify.widget.HomeWidgetHandler
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
