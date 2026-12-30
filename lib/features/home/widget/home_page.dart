@@ -265,7 +265,7 @@ class HomeTitle extends ConsumerWidget {
             child: Transform.translate(
               // the drawing ends 1.6 of its 64 units above the bottom of its box
               offset: const Offset(0, 24 * 1.6 / 64),
-              child: Assets.images.logo.svg(width: 24, height: 24),
+              child: const Icon(Icons.bolt_rounded, size: 24, color: Color(0xFFD6AE55)),
             ),
           ),
           textScaler: TextScaler.noScaling,
@@ -274,7 +274,7 @@ class HomeTitle extends ConsumerWidget {
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: t.common.appTitle),
+              const TextSpan(text: 'ZEUS'),
               const TextSpan(text: " "),
               const WidgetSpan(child: AppVersionLabel(), alignment: PlaceholderAlignment.middle),
             ],
